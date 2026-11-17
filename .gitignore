@@ -1,0 +1,34 @@
+# Dependencies
+/node_modules
+/vendor
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Public build artifacts
+/public/hot
+/public/storage
+
+# Laravel storage runtime keys
+/storage/*.key
+/storage/pail
+
+# Database backups
+*.sql
+
+# Backup / old files
+*.old.php
+*.orig
+
+# Misc
+Homestead.json
+Homestead.yaml
+.auth.json
+.phpunit.result.cache
+npm-debug.log
+yarn-error.log
+.DS_Store
+/.idea
+/.vscode
