@@ -7,6 +7,88 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Getting Started
+
+**Loan Manager SaaS** is a Laravel 12 loan-management platform with M-PESA (Daraja) integration, multiple payment gateways (Stripe, Razorpay, Mollie), SMS notifications (Twilio, Vonage, TextMagic), PDF generation, Excel export, and 2FA.
+
+### Prerequisites
+
+- **PHP** >= 8.2 with extensions: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `gd`, `curl`
+- **Composer** (PHP dependency manager)
+- **Node.js** & **npm** (Vite-based frontend build)
+- **MySQL** (default database: `laravel_loan_manager`)
+- A Safaricom Daraja developer account for M-PESA — [developer portal](https://developer.safaricom.co.ke/)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Benardkosgei/Loan-Manager-SaaS.git
+   cd Loan-Manager-SaaS
+   ```
+
+2. **Install PHP dependencies**
+   ```bash
+   composer install
+   ```
+
+3. **Install frontend dependencies**
+   ```bash
+   npm install
+   ```
+
+4. **Configure the environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Then edit `.env` and set your database credentials:
+   ```env
+   DB_DATABASE=laravel_loan_manager
+   DB_USERNAME=your_db_user
+   DB_PASSWORD=your_db_password
+   ```
+   For M-PESA, add your Daraja sandbox credentials:
+   ```env
+   MPESA_CONSUMER_KEY=your_consumer_key
+   MPESA_CONSUMER_SECRET=your_consumer_secret
+   MPESA_ENVIRONMENT=sandbox
+   ```
+
+5. **Create the database and run migrations**
+   Create an empty `laravel_loan_manager` database in MySQL, then:
+   ```bash
+   php artisan migrate
+   ```
+   To reset and populate demo data (if seeders are present):
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+
+6. **Build the frontend assets**
+   ```bash
+   npm run dev      # local development with hot reload
+   # or
+   npm run build    # production build
+   ```
+
+7. **Start the development server**
+   ```bash
+   php artisan serve
+   ```
+   The app is served at `http://localhost:8000`.
+
+   **Tip:** the `composer dev` script runs the server, queue worker, log tail, and Vite together in one command:
+   ```bash
+   composer dev
+   ```
+
+### Notes
+
+- **Third-party services:** M-PESA, Stripe, Razorpay, Mollie, and the SMS providers each need their own credentials in `.env`. The app uses the M-PESA sandbox by default — set `MPESA_ENVIRONMENT=production` only when going live.
+- **Storage permissions:** `storage/` and `bootstrap/cache/` must be writable by the web server (e.g. `chmod -R 775 storage bootstrap/cache` on Linux/macOS).
+- **Queue worker:** background jobs such as overdue-loan notifications require a running worker — `php artisan queue:work`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
