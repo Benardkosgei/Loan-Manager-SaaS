@@ -57,17 +57,7 @@ class WebsiteController extends Controller {
             return view('website.page', compact('page'));
         }
 
-        $data['pageData']  = json_decode(get_trans_option('home_page'));
-        $data['pageMedia'] = json_decode(get_trans_option('home_page_media'));
-        if (isset($data['pageData']->title)) {
-            $data['page_title'] = $data['pageData']->title;
-        }
-        $data['features']     = Feature::active()->get();
-        $data['packages']     = Package::active()->get();
-        $data['blog_posts']   = Post::active()->limit(3)->orderBy('id', 'desc')->get();
-        $data['testimonials'] = Testimonial::all();
-
-        return view('website.index', $data);
+        return view('website.system-home');
     }
 
     public function about() {

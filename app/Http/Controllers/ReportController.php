@@ -350,7 +350,7 @@ class ReportController extends Controller {
         $total_cash_payment = DB::select("SELECT currency.name as currency_name, IFNULL(SUM(total_amount),0) as total_cash_payment FROM loan_payments
 		JOIN loans ON loans.id = loan_payments.loan_id
 		JOIN currency ON currency.id = loans.currency_id
-		WHERE loan_payments.transaction_id IS NULL AND loan_payments.tenant_id = $tenant_id GROUP BY currency_name");
+		WHERE loan_payments.transaction_id IS NULL AND loan_payments.mpesa_transaction_id IS NULL AND loan_payments.tenant_id = $tenant_id GROUP BY currency_name");
 
         foreach ($total_cash_payment as $row) {
             $data['total_cash_payment'][$row->currency_name] = $row;

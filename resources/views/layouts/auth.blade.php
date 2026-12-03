@@ -9,7 +9,7 @@
     <!-- App favicon -->
     <link rel="shortcut icon" href="{{ get_favicon() }}">
 
-    <title>{{ get_option('site_title', config('app.name')) }}</title>
+    <title>{{ request()->is('login', 'admin/login', '*/login') ? _lang('Microlender by EasyGet') : get_option('site_title', config('app.name')) }}</title>
 
     <!-- Google font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
     <!-- Styles -->
     <link rel="stylesheet" href="{{ asset('public/backend/assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('public/backend/plugins/bootstrap/css/bootstrap.min.css') }}">
-    <link href="{{ asset('public/auth/css/app.css?v=1.2') }}" rel="stylesheet">
+    <link href="{{ asset('public/auth/css/app.css?v=1.3') }}" rel="stylesheet">
 </head>
 <body>
     <div id="app">

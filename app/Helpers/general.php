@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 if (! function_exists('_lang')) {
     function _lang($string = '') {
@@ -202,6 +203,10 @@ if (! function_exists('get_option')) {
         $value = Cache::get($name);
 
         if ($value == "") {
+            if (! Schema::hasTable('settings')) {
+                return $optional;
+            }
+
             $setting = DB::table('settings')->where('name', $name)->get();
             if (! $setting->isEmpty()) {
                 $value = $setting[0]->value;

@@ -24,6 +24,10 @@ class BankTransaction extends Model
         return $this->belongsTo(BankAccount::class, 'bank_account_id')->withDefault();
     }
 
+    public function mpesaTransaction(){
+        return $this->belongsTo(MpesaTransaction::class, 'mpesa_transaction_id');
+    }
+
     public function created_by(){
         return $this->belongsTo(User::class, 'created_user_id')->withDefault(['name' => _lang('N/A')]);
     }

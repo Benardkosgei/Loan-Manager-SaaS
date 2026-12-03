@@ -25,5 +25,30 @@ class MpesaTransaction extends Model
         'middle_name',
         'tenant_id',
         'last_name',
+        'processing_status',
+        'processing_error',
+        'verification_conversation_id',
+        'verification_originator_id',
+        'verified_at',
+        'matched_loan_id',
+        'applied_amount',
+        'unapplied_amount',
     ];
+
+    protected $casts = [
+        'verified_at' => 'datetime',
+        'trans_amount' => 'decimal:2',
+        'applied_amount' => 'decimal:2',
+        'unapplied_amount' => 'decimal:2',
+    ];
+
+    public function loanPayments()
+    {
+        return $this->hasMany(LoanPayment::class, 'mpesa_transaction_id');
+    }
+
+    public function bankTransaction()
+    {
+        return $this->hasOne(BankTransaction::class, 'mpesa_transaction_id');
+    }
 }

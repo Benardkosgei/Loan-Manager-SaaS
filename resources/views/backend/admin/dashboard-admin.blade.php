@@ -304,7 +304,11 @@
 						    <th>Transaction ID</th>
 						    <th>Transaction Amount</th>
 						    <th>National ID</th>
+						    <th>Processing Status</th>
+						    <th>Unapplied Amount</th>
+						    <th>Review Note</th>
 						    <th>Created At</th>
+						    <th>Action</th>
 					    </tr>
 					</thead>
 					<tbody>
@@ -343,7 +347,11 @@
             { data: 'trans_id', name: 'trans_id' },
             { data: 'trans_amount', name: 'trans_amount' },
             { data: 'bill_ref_number', name: 'bill_ref_number' },
+            { data: 'processing_status', name: 'processing_status' },
+            { data: 'unapplied_amount', name: 'unapplied_amount' },
+            { data: 'processing_error', name: 'processing_error' },
             { data: 'created_at', name: 'created_at' },
+            { data: 'action', name: 'action', orderable: false, searchable: false },
         ],
         responsive: true,
         bStateSave: true,

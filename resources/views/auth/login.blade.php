@@ -1,30 +1,19 @@
 @extends('layouts.auth')
 
 @section('content')
-<div class="microlender-container">
+<div class="microlender-container auth-login-page">
 
     {{-- 1. HEADER: Logo Top-Left, Sign In/Log In links Top-Right --}}
     <div class="microlender-header">
         <div class="microlender-logo-container">
-            {{-- Cladfy Logo on the top left --}}
             <a href="{{ url('/') }}">
-            <img src="{{ get_logo() }}" alt="Cladfy Logo" class="cladfy-logo">
-        </a>
+                <img src="{{ get_logo() }}" alt="Microlender logo" class="cladfy-logo">
+            </a>
         </div>
     </div>
 
     <div class="microlender-main-content">
-        {{-- 2. LEFT PANEL: Microlender Branding --}}
-        <div class="auth-left microlender-left">
-            <div class="microlender-left-content">
-                
-                {{-- Content from original blade, restyled --}}
-                <h1 class="microlender-title">{{ _lang('Microlender by Prime') }}</h1>
-                <p class="microlender-subtitle">{{ _lang('Lend with confidence with a fast, high-quality, cloud based software.') }}</p>
-                
-                
-            </div>
-        </div>
+        @include('auth.partials.brand-panel')
 
         {{-- 3. RIGHT PANEL: Login Form --}}
         <div class="auth-right microlender-right">

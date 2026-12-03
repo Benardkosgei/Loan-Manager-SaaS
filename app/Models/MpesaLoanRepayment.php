@@ -18,7 +18,6 @@ class MpesaLoanRepayment extends Model
         'penalty',
         'principal_amount',
         'interest',
-        'fee',
         'balance',
         'status',
     ];

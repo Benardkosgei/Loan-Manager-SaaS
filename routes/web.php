@@ -75,6 +75,7 @@ use App\Http\Controllers\SubscriptionGateway\Instamojo\ProcessController as Inst
 use App\Http\Controllers\SubscriptionGateway\Flutterwave\ProcessController as FlutterwaveProcessController;
 
 use App\Http\Controllers\MpesaTransactionController;
+use App\Http\Controllers\TenantMpesaController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -279,6 +280,8 @@ Route::group(['middleware' => ['install']], function () use ($ev) {
 
                 Route::get('mpesa_transactions/get_table_data', [TransactionController::class, 'get_mpesa_transactions_table_data'])
                          ->name('tenant.mpesa_transactions.table_data');
+                Route::post('mpesa_transactions/{id}/reprocess', [MpesaTransactionController::class, 'reprocessReceipt'])
+                    ->name('tenant.mpesa_transactions.reprocess');
 
 
                 //Loan Products
@@ -317,6 +320,7 @@ Route::group(['middleware' => ['install']], function () use ($ev) {
                 //Tenant Settings Controller
                 Route::post('settings/upload_logo', [TenantSettingsController::class, 'upload_logo'])->name('settings.upload_logo');
                 Route::post('settings/tenant_mpesa_setting', [TenantSettingsController::class, 'tenant_mpesa_setting'])->name('settings.tenant_mpesa_setting');
+                Route::post('settings/register_mpesa_callback', [TenantMpesaController::class, 'registerCallbackForTenant'])->name('settings.register_mpesa_callback');
                 Route::post('settings/send_test_email', [TenantSettingsController::class, 'send_test_email'])->name('settings.send_test_email');
                 Route::post('settings/store_email_settings', [TenantSettingsController::class, 'store_email_settings'])->name('settings.store_email_settings');
                 Route::post('settings/store_currency_settings', [TenantSettingsController::class, 'store_currency_settings'])->name('settings.store_currency_settings');
@@ -600,3 +604,5 @@ Route::get('migration/update', [UpdateController::class, 'update_migration']);
 
 //mpesa transaction - webhook endpoint (CSRF exempt)
 Route::post('/v2/safpay/callback', [MpesaTransactionController::class, 'handleMpesaCallback'])->name('mpesa.callback');
+Route::post('/v2/safpay/status/result', [MpesaTransactionController::class, 'handleStatusResult'])->name('mpesa.status.result');
+Route::post('/v2/safpay/status/timeout', [MpesaTransactionController::class, 'handleStatusTimeout'])->name('mpesa.status.timeout');

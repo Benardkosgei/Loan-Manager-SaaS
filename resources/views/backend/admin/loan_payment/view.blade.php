@@ -31,6 +31,9 @@
 					@if($loanpayment->transaction_id != NULL)
 						<tr><td>{{ _lang('Transaction') }}</td><td><a target="_blank" href="{{ route('transactions.show', $loanpayment->transaction_id) }}">{{ _lang('View Transaction Details') }}</a></td></tr>
 					@endif
+					@if($loanpayment->mpesaTransaction)
+						<tr><td>{{ _lang('M-PESA Receipt') }}</td><td>{{ $loanpayment->mpesaTransaction->trans_id }}</td></tr>
+					@endif
 					<tr><td>{{ _lang('Payment Date') }}</td><td>{{ $loanpayment->paid_at }}</td></tr>
 					<tr><td>{{ _lang('Principal Amount') }}</td><td>{{ decimalPlace($loanpayment->repayment_amount - $loanpayment->interest, currency($loanpayment->loan->currency->name)) }}</td></tr>
 					<tr><td>{{ _lang('Interest') }}</td><td>{{ decimalPlace($loanpayment->interest, currency($loanpayment->loan->currency->name)) }}</td></tr>

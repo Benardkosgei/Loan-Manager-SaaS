@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Mail\GeneralMail;
+use App\Models\BankAccount;
 use App\Models\TenantSetting;
 use App\Utilities\Overrider;
 use Illuminate\Http\Request;
@@ -34,7 +35,8 @@ class TenantSettingsController extends Controller
     {
         $alert_col = 'col-lg-10 offset-lg-1';
         $settings  = TenantSetting::all();
-        return view('backend.admin.settings.index', compact('settings', 'alert_col'));
+        $bankAccounts = BankAccount::with('currency')->get();
+        return view('backend.admin.settings.index', compact('settings', 'alert_col', 'bankAccounts'));
     }
 
     public function store_general_settings(Request $request)
@@ -54,10 +56,35 @@ class TenantSettingsController extends Controller
 
     public function tenant_mpesa_setting(Request $request)
     {
-        $settingsData = $request->except($this->ignoreRequests);
+        $validator = Validator::make($request->all(), [
+            'mpesa_username' => 'nullable|string|max:191',
+            'tenant_shortcode' => 'nullable|string|max:50',
+            'mpesa_clearing_bank_account_id' => 'nullable|integer',
+        ]);
 
-        foreach ($settingsData as $key => $value) {
-            $value = is_array($value) ? json_encode($value) : $value;
+        if ($validator->fails()) {
+            if ($request->ajax()) {
+                return response()->json(['result' => 'error', 'message' => $validator->errors()->all()]);
+            }
+            return back()->withErrors($validator)->withInput();
+        }
+
+        $tenantId = app('tenant')->id;
+        $clearingAccountId = $request->input('mpesa_clearing_bank_account_id');
+        if ($clearingAccountId) {
+            $clearingAccount = BankAccount::with('currency')
+                ->where('tenant_id', $tenantId)
+                ->find($clearingAccountId);
+
+            if (! $clearingAccount || $clearingAccount->currency->name !== 'KES') {
+                return back()
+                    ->withErrors(['mpesa_clearing_bank_account_id' => _lang('Select a KES bank account belonging to this tenant.')])
+                    ->withInput();
+            }
+        }
+
+        foreach (['mpesa_username', 'tenant_shortcode', 'mpesa_clearing_bank_account_id'] as $key) {
+            $value = $request->input($key);
             update_tenant_option($key, $value);
         }
 

@@ -38,6 +38,7 @@ class LoanPaymentController extends Controller {
     public function get_table_data() {
         $loanpayments = LoanPayment::select('loan_payments.*')
             ->with('loan')
+            ->with('mpesaTransaction')
             ->orderBy("loan_payments.id", "desc");
 
         return Datatables::eloquent($loanpayments)
@@ -56,11 +57,11 @@ class LoanPaymentController extends Controller {
                 . '<a class="dropdown-item" href="' . route('loan_payments.show', $loanpayment['id']) . '?print=general" target="_blank"><i class="fas fa-print"></i>  ' . _lang('Regular Print') . '</a>'
                 . '<a class="dropdown-item" href="' . route('loan_payments.show', $loanpayment['id']) . '?print=pos" target="_blank"><i class="fas fa-print"></i>  ' . _lang('POS Receipt') . '</a>'
                 . '<a class="dropdown-item" href="' . route('loans.show', $loanpayment['loan_id']) . '" data-title="' . _lang('Account Details') . '"><i class="ti-file"></i> ' . _lang('Loan Details') . '</a>'
-                . '<form action="' . route('loan_payments.destroy', $loanpayment['id']) . '" method="post">'
+                . ($loanpayment->mpesa_transaction_id ? '' : '<form action="' . route('loan_payments.destroy', $loanpayment['id']) . '" method="post">'
                 . csrf_field()
                 . '<input name="_method" type="hidden" value="DELETE">'
                 . '<button class="dropdown-item btn-remove" type="submit"><i class="ti-trash"></i> ' . _lang('Delete') . '</button>'
-                    . '</form>'
+                    . '</form>')
                     . '</div>'
                     . '</div>';
             })
@@ -288,9 +289,12 @@ class LoanPaymentController extends Controller {
      * @return \Illuminate\Http\Response
      */
     public function destroy($tenant, $id) {
-        DB::beginTransaction();
+        $loanpayment = LoanPayment::findOrFail($id);
+        if ($loanpayment->mpesa_transaction_id) {
+            return back()->with('error', _lang('M-PESA payments cannot be deleted here. Use the M-PESA refund or correction process.'));
+        }
 
-        $loanpayment = LoanPayment::find($id);
+        DB::beginTransaction();
 
         $transaction = Transaction::find($loanpayment->transaction_id);
         if ($transaction) {

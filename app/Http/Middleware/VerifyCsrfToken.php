@@ -13,5 +13,9 @@ class VerifyCsrfToken extends Middleware
     protected $except = [
         'v2/safpay/callback',
         '/v2/safpay/callback',
+        'v2/safpay/status/result',
+        '/v2/safpay/status/result',
+        'v2/safpay/status/timeout',
+        '/v2/safpay/status/timeout',
     ];
 }

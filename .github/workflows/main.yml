@@ -1,0 +1,168 @@
+name: 🚀 Build & Deploy to cPanel
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🐘 Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, openssl, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: 🔧 Prepare production environment
+        env:
+          APP_KEY: ${{ secrets.APP_KEY }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          MPESA_CONSUMER_KEY: ${{ secrets.MPESA_CONSUMER_KEY }}
+          MPESA_CONSUMER_SECRET: ${{ secrets.MPESA_CONSUMER_SECRET }}
+          MPESA_ENVIRONMENT: ${{ secrets.MPESA_ENVIRONMENT }}
+          MPESA_CALLBACK_URL: ${{ secrets.MPESA_CALLBACK_URL }}
+          MPESA_INITIATOR_NAME: ${{ secrets.MPESA_INITIATOR_NAME }}
+          MPESA_SECURITY_CREDENTIAL: ${{ secrets.MPESA_SECURITY_CREDENTIAL }}
+          MPESA_STATUS_RESULT_URL: ${{ secrets.MPESA_STATUS_RESULT_URL }}
+          MPESA_STATUS_TIMEOUT_URL: ${{ secrets.MPESA_STATUS_TIMEOUT_URL }}
+          MPESA_STATUS_CALLBACK_TOKEN: ${{ secrets.MPESA_STATUS_CALLBACK_TOKEN }}
+          MAIL_MAILER: ${{ secrets.MAIL_MAILER }}
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_SCHEME: ${{ secrets.MAIL_SCHEME }}
+          MAIL_FROM_ADDRESS: ${{ secrets.MAIL_FROM_ADDRESS }}
+          MAIL_FROM_NAME: ${{ secrets.MAIL_FROM_NAME }}
+          RECAPTCHAV3_SITEKEY: ${{ secrets.RECAPTCHAV3_SITEKEY }}
+          RECAPTCHAV3_SECRET: ${{ secrets.RECAPTCHAV3_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          required = ("APP_KEY", "DB_USERNAME")
+          missing = [key for key in required if not os.environ.get(key)]
+          if missing:
+              raise SystemExit("Missing required GitHub Actions secrets: " + ", ".join(missing))
+
+          values = {
+              "APP_NAME": "Loan Manager",
+              "APP_ENV": "production",
+              "APP_KEY": os.environ["APP_KEY"],
+              "APP_DEBUG": "false",
+              "APP_URL": "https://easyget.wuaze.com",
+              "DB_HOST": os.environ.get("DB_HOST") or "localhost",
+              "DB_PORT": os.environ.get("DB_PORT") or "3306",
+              "DB_DATABASE": os.environ.get("DB_DATABASE") or "laravel_loan_manager",
+              "DB_USERNAME": os.environ["DB_USERNAME"],
+              "DB_PASSWORD": os.environ.get("DB_PASSWORD", ""),
+              "MPESA_CONSUMER_KEY": os.environ.get("MPESA_CONSUMER_KEY", ""),
+              "MPESA_CONSUMER_SECRET": os.environ.get("MPESA_CONSUMER_SECRET", ""),
+              "MPESA_ENVIRONMENT": os.environ.get("MPESA_ENVIRONMENT") or "sandbox",
+              "MPESA_CALLBACK_URL": os.environ.get("MPESA_CALLBACK_URL") or "https://easyget.wuaze.com/v2/safpay/callback",
+              "MPESA_INITIATOR_NAME": os.environ.get("MPESA_INITIATOR_NAME", ""),
+              "MPESA_SECURITY_CREDENTIAL": os.environ.get("MPESA_SECURITY_CREDENTIAL", ""),
+              "MPESA_STATUS_RESULT_URL": os.environ.get("MPESA_STATUS_RESULT_URL", ""),
+              "MPESA_STATUS_TIMEOUT_URL": os.environ.get("MPESA_STATUS_TIMEOUT_URL", ""),
+              "MPESA_STATUS_CALLBACK_TOKEN": os.environ.get("MPESA_STATUS_CALLBACK_TOKEN", ""),
+              "LOG_LEVEL": "warning",
+          }
+          optional_keys = (
+              "MAIL_MAILER", "MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME",
+              "MAIL_PASSWORD", "MAIL_SCHEME", "MAIL_FROM_ADDRESS",
+              "MAIL_FROM_NAME", "RECAPTCHAV3_SITEKEY", "RECAPTCHAV3_SECRET",
+          )
+          values.update({key: os.environ[key] for key in optional_keys if os.environ.get(key)})
+
+          def dotenv_value(value):
+              escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+              escaped = escaped.replace("$", "\\$").replace("\n", "\\n").replace("\r", "\\r")
+              return '"' + escaped + '"'
+
+          env_file = Path(".env.example")
+          lines = env_file.read_text().splitlines()
+          updated = set()
+          output = []
+          for line in lines:
+              key = line.split("=", 1)[0] if "=" in line and not line.lstrip().startswith("#") else None
+              if key in values:
+                  output.append(key + "=" + dotenv_value(values[key]))
+                  updated.add(key)
+              else:
+                  output.append(line)
+          for key, value in values.items():
+              if key not in updated:
+                  output.append(key + "=" + dotenv_value(value))
+          Path(".env").write_text("\n".join(output) + "\n")
+          PY
+
+          mkdir -p bootstrap/cache storage/framework/views storage/framework/cache/data storage/framework/sessions storage/logs
+          chmod -R ug+rwX bootstrap/cache storage
+
+      - name: 📦 Install Composer dependencies
+        run: composer install --optimize-autoloader --no-dev --no-interaction --prefer-dist
+
+      - name: ✅ Verify Laravel boots
+        run: php artisan route:list --except-vendor --no-ansi > /dev/null
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: 📦 Install asset dependencies
+        run: npm ci
+
+      - name: 🔨 Build production assets
+        run: npm run build
+
+      - name: 🗂️ Prepare htdocs deployment package
+        run: |
+          mkdir -p deploy/htdocs
+          for dir in app bootstrap config database public resources routes storage vendor; do
+            cp -a "$dir" deploy/htdocs/
+          done
+          cp artisan composer.json composer.lock index.php .htaccess deploy/htdocs/
+          cp .env deploy/htdocs/.env
+          mkdir -p deploy/htdocs/storage/framework/views deploy/htdocs/storage/framework/cache/data deploy/htdocs/storage/framework/sessions deploy/htdocs/storage/logs
+          chmod -R ug+rwX deploy/htdocs/bootstrap/cache deploy/htdocs/storage
+
+      - name: 🚀 Deploy htdocs via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: deploy/htdocs/
+          server-dir: /easyget.wuaze.com/htdocs/
+          timeout: 120000
+          exclude: |
+            **/.git*
+            **/node_modules/**
+            storage/logs/**
+            storage/framework/cache/**
+            storage/framework/sessions/**
+            storage/framework/views/**
+            public/uploads/media/**
+            public/uploads/profile/**
+            public/uploads/documents/**

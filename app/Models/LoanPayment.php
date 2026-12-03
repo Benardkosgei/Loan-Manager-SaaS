@@ -21,7 +21,6 @@ class LoanPayment extends Model {
         'paid_at',
         'late_penalties',
         'interest',
-        'fee',
         'repayment_amount',
         'total_amount',
         'repayment_id',
@@ -29,6 +28,7 @@ class LoanPayment extends Model {
         'transaction_id',
         'remarks',
          'tenant_id',
+        'mpesa_transaction_id',
     ];
 
     public function loan() {
@@ -41,6 +41,10 @@ class LoanPayment extends Model {
 
     public function transaction() {
         return $this->belongsTo('App\Models\Transaction', 'transaction_id')->withDefault();
+    }
+
+    public function mpesaTransaction() {
+        return $this->belongsTo(MpesaTransaction::class, 'mpesa_transaction_id');
     }
 
     public function getPaidAtAttribute($value) {

@@ -22,12 +22,15 @@
         <link href="{{ asset('public/website/vendors/slick/slick-theme.css') }}" rel="stylesheet" />
         <link href="{{ asset('public/backend/plugins/jquery-toast-plugin/jquery.toast.min.css') }}" rel="stylesheet" />
         <link href="{{ asset('public/website/css/styles.css') . '?v=' . filemtime(public_path('website/css/styles.css')) }}" rel="stylesheet" />
+        @if(request()->is('/'))
+        <link href="{{ asset('public/website/css/landing.css') }}" rel="stylesheet" />
+        @endif
         @php $header_footer_settings = json_decode(get_trans_option('header_footer_page')); @endphp
         @php $header_footer_media = json_decode(get_trans_option('header_footer_page_media')); @endphp
 
         @include('website.custom-css')
     </head>
-    <body class="d-flex flex-column h-100">
+    <body class="d-flex flex-column h-100 {{ request()->is('/') ? 'system-landing' : '' }}">
         <!--Preloader-->
         <div id="preloader">
             <div class="loader"></div>
@@ -46,6 +49,10 @@
                         <div class="collapse navbar-collapse" id="navbarSupportedContent">
                             <ul class="navbar-nav ms-auto d-flex">
                                 <li class="nav-item"><a class="nav-link {{ url()->current() == url('/') ? 'active' : '' }}" href="{{ url('/') }}">{{ _lang('Home') }}</a></li>
+                                @if(request()->is('/'))
+                                <li class="nav-item"><a class="nav-link" href="#features">Platform</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
+                                @endif
                                 <!-- <li class="nav-item"><a class="nav-link {{ url()->current() == url('/about') ? 'active' : '' }}" href="{{ url('/about') }}">{{ _lang('About') }}</a></li> -->
                                 <!-- <li class="nav-item"><a class="nav-link {{ url()->current() == url('/features') ? 'active' : '' }}" href="{{ url('/features') }}">{{ _lang('Features') }}</a></li> -->
                                 <!-- <li class="nav-item"><a class="nav-link {{ url()->current() == url('/pricing') ? 'active' : '' }}" href="{{ url('/pricing') }}">{{ _lang('Pricing') }}</a></li>  -->
@@ -99,32 +106,65 @@
 
                 @if(request()->is('/'))
                 <!-- Header-->
-                <div class="hero-area" style="background-image: url({{ isset($pageMedia->hero_image) ? asset('public/uploads/media/'.$pageMedia->hero_image) : asset('public/website/assets/hero-bg.jpg') }})">
+                <section class="hero-area system-hero">
                     <div class="container px-4">
-                        <div class="row gx-5 align-items-center justify-content-center">
-                            <div class="col-lg-8">
-                                <div class="my-5 text-center hero-content">
-                                    <h1 class="wow animate__fadeInUp" data-wow-delay="0.4s">{!! isset($pageData->hero_heading) ? xss_clean($pageData->hero_heading) : '' !!}</h1>
-                                    <p class="wow animate__fadeInUp" data-wow-delay="0.6s">{!! isset($pageData->hero_sub_heading) ? xss_clean($pageData->hero_sub_heading) : '' !!}</p>
-
-                                    <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
-                                        <form action="{{ url('/pricing') }}" class="wow animate__fadeInUp" autocomplete="off" data-wow-delay="1s" method="get">
-                                            <div class="form-control py-0 pr-0 d-flex align-items-center parent-box">
-                                                <span class="text-nowrap">{{ parse_url(url(''), PHP_URL_HOST).'/' }}</span>
-                                                <input type="text" class="form-control {{ $errors->has('email') ? ' is-invalid' : '' }}" name="workspace" value="{{ old('workspace') }}" placeholder="{{ _lang('workspace') }}" required>
-                                                <div id="icon-box" class="me-2"></div>
-                                                <button type="submit" class="btn btn-primary d-none d-sm-inline-block py-3 px-4 text-nowrap fw-bold border-2 shadow border-right-radius-10" id="get-started-btn">{{ _lang('Get Started') }} <i class="bi bi-arrow-right ms-2"></i></button>
-                                            </div>
-                                            <div class="d-grid gap-2 d-block d-sm-none mt-2">
-                                                <button type="submit" class="btn btn-primary py-3 px-4 text-nowrap fw-bold border-2 shadow border-radius-10" id="get-started-btn">{{ _lang('Get Started') }} <i class="bi bi-arrow-right ms-2"></i></button>
-                                            </div>
-                                        </form>
+                        <div class="row align-items-center gy-5">
+                            <div class="col-lg-6">
+                                <div class="system-hero-copy">
+                                    <span class="system-eyebrow"><i class="bi bi-stars"></i> Loan management, made clear</span>
+                                    <h1>Run your lending operation from <span>one clear workspace.</span></h1>
+                                    <p>Manage borrowers, loans, repayments, and portfolio performance with a platform built to make everyday lending easier.</p>
+                                    <div class="system-hero-actions">
+                                        <a class="btn system-button-primary" href="{{ url('/register') }}">Create your account <i class="bi bi-arrow-right"></i></a>
+                                        <a class="btn system-button-secondary" href="#features">Explore the platform</a>
                                     </div>
+                                    <div class="system-hero-note"><i class="bi bi-check-circle-fill"></i> A practical workspace for modern lending teams</div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="system-preview" aria-label="Illustrative loan portfolio dashboard">
+                                    <div class="system-preview-top">
+                                        <div>
+                                            <span class="system-preview-kicker">PORTFOLIO OVERVIEW</span>
+                                            <h2>Your lending at a glance</h2>
+                                        </div>
+                                        <span class="system-preview-icon"><i class="bi bi-bar-chart-line"></i></span>
+                                    </div>
+                                    <div class="system-preview-stats">
+                                        <div class="system-preview-stat">
+                                            <span>Loans</span>
+                                            <strong>Stay organized</strong>
+                                            <small><i class="bi bi-arrow-up-right"></i> Track every stage</small>
+                                        </div>
+                                        <div class="system-preview-stat">
+                                            <span>Repayments</span>
+                                            <strong>Know what is due</strong>
+                                            <small><i class="bi bi-calendar-check"></i> Follow schedules</small>
+                                        </div>
+                                    </div>
+                                    <div class="system-preview-chart">
+                                        <div class="system-preview-chart-heading">
+                                            <strong>Portfolio activity</strong>
+                                            <span>Illustrative preview</span>
+                                        </div>
+                                        <div class="system-chart-bars" aria-hidden="true">
+                                            <span style="height: 35%"></span>
+                                            <span style="height: 52%"></span>
+                                            <span style="height: 43%"></span>
+                                            <span style="height: 68%"></span>
+                                            <span style="height: 58%"></span>
+                                            <span style="height: 83%"></span>
+                                            <span style="height: 72%"></span>
+                                            <span style="height: 96%"></span>
+                                        </div>
+                                        <div class="system-chart-labels"><span>Plan</span><span>Disburse</span><span>Collect</span><span>Review</span></div>
+                                    </div>
+                                    <div class="system-preview-footer"><i class="bi bi-shield-check"></i> Clear records. Confident decisions.</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
                 @endif
             </header>
 
@@ -139,6 +179,19 @@
         
         <!-- Footer-->
         <footer class="footer">
+            @if(request()->is('/'))
+            <div class="system-footer">
+                <div class="container">
+                    <a class="system-footer-brand" href="{{ url('/') }}">{{ get_option('site_title', 'Loan Manager') }}</a>
+                    <span>© {{ date('Y') }} {{ get_option('site_title', 'Loan Manager') }}. All rights reserved.</span>
+                    <div class="system-footer-links">
+                        <a href="{{ url('/privacy-policy') }}">Privacy</a>
+                        <a href="{{ url('/terms-condition') }}">Terms</a>
+                        <a href="{{ url('/contact') }}">Contact</a>
+                    </div>
+                </div>
+            </div>
+            @else
             <div class="copyright">
                 <div class="container px-4">
                     <div class="inner">
@@ -157,6 +210,7 @@
                     </div>
                 </div>
             </div>
+            @endif
         </footer>
         
         <script src="{{ asset('public/website/js/jquery-3.7.1.min.js') }}"></script>

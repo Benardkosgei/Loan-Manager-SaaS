@@ -53,7 +53,12 @@
    MPESA_CONSUMER_KEY=your_consumer_key
    MPESA_CONSUMER_SECRET=your_consumer_secret
    MPESA_ENVIRONMENT=sandbox
+   MPESA_CALLBACK_URL=https://your-domain.example/v2/safpay/callback
+   MPESA_INITIATOR_NAME=your_daraja_initiator
+   MPESA_SECURITY_CREDENTIAL=your_encrypted_security_credential
+   MPESA_STATUS_CALLBACK_TOKEN=use-a-long-random-secret
    ```
+   Configure the transaction-status result and timeout URLs as public HTTPS endpoints under `/v2/safpay/status/result` and `/v2/safpay/status/timeout`. The app adds the status callback token to these URLs.
 
 5. **Create the database and run migrations**
    Create an empty `laravel_loan_manager` database in MySQL, then:
@@ -82,6 +87,24 @@
    ```bash
    composer dev
    ```
+
+### Deploying to easyget.wuaze.com
+
+The `main` branch deploys the Laravel application to `/easyget.wuaze.com/htdocs/` on the FTP server using `.github/workflows/main.yml`. Add these GitHub Actions repository secrets before pushing to `main`:
+
+- `APP_KEY` — a persistent Laravel key generated with `php artisan key:generate --show`
+- `DB_USERNAME` and `DB_PASSWORD` — the hosting provider's MySQL credentials; `DB_DATABASE` defaults to `laravel_loan_manager` (set the secret if cPanel uses a prefixed name)
+- `DB_HOST` and `DB_PORT` — optional; default to `localhost` and `3306`
+- `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` — the hosting provider's FTP credentials
+- `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, and `MPESA_ENVIRONMENT` — optional Daraja credentials/settings (`sandbox` by default)
+- `MPESA_CALLBACK_URL` — optional; defaults to `https://easyget.wuaze.com/v2/safpay/callback`
+- `MPESA_INITIATOR_NAME`, `MPESA_SECURITY_CREDENTIAL`, and `MPESA_STATUS_CALLBACK_TOKEN` — required for transaction-status verification; optional status result/timeout URL secrets override the URLs derived from `APP_URL`
+- `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME` — optional SMTP settings
+- `RECAPTCHAV3_SITEKEY` and `RECAPTCHAV3_SECRET` — optional reCAPTCHA credentials
+
+The workflow builds the Composer and Vite assets and deploys a production `.env` with `APP_DEBUG=false`. It preserves uploaded media, profiles, and documents on the server. The workflow regenerates `.env` for each deployment, so configure M-PESA values as GitHub Actions secrets if they must persist in the deployed environment. Create the production database and run Laravel migrations from the hosting account after the first deployment; the workflow does not modify database contents.
+
+For M-PESA, create a tenant bank account in KES, choose it as the M-PESA clearing account in tenant settings, configure the secrets above, and register the C2B callback from the same settings page. Confirmed receipts are queried through Daraja transaction status before being credited. Receipts with no unique active loan or leftover funds remain in `Needs Review`; administrators can reprocess them after correcting the member/loan or clearing-account setup.
 
 ### Notes
 

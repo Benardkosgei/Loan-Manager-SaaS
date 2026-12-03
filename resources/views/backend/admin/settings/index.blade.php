@@ -654,6 +654,23 @@
 									<input type="text" class="form-control" name="tenant_shortcode" value="{{ get_setting($settings, 'tenant_shortcode') }}">
 								</div>
 							</div>
+
+							<div class="form-group row">
+								<label class="col-xl-3 col-form-label">{{ _lang('M-PESA Clearing Bank Account (KES)') }}</label>
+								<div class="col-xl-9">
+									<select class="form-control" name="mpesa_clearing_bank_account_id">
+										<option value="">{{ _lang('Select a KES bank account') }}</option>
+										@foreach($bankAccounts as $bankAccount)
+											@if($bankAccount->currency->name === 'KES')
+												<option value="{{ $bankAccount->id }}" {{ get_setting($settings, 'mpesa_clearing_bank_account_id') == $bankAccount->id ? 'selected' : '' }}>
+													{{ $bankAccount->account_name }} — {{ $bankAccount->bank_name }} ({{ $bankAccount->currency->name }})
+												</option>
+											@endif
+										@endforeach
+									</select>
+									<small class="form-text text-muted">{{ _lang('Confirmed M-PESA receipts are credited to this tenant bank account.') }}</small>
+								</div>
+							</div>
  
  
 					 
@@ -662,6 +679,11 @@
 									<button type="submit" class="btn btn-primary"><i class="ti-check-box mr-2"></i>{{ _lang('Save Changes') }}</button>
 								</div>
 							</div>
+						</form>
+						<form action="{{ route('settings.register_mpesa_callback') }}" method="post" class="mt-3">
+							@csrf
+							<button type="submit" class="btn btn-outline-primary">{{ _lang('Register C2B Callback with Safaricom') }}</button>
+							<small class="form-text text-muted">{{ _lang('Uses MPESA_CALLBACK_URL and the M-PESA credentials from the server environment.') }}</small>
 						</form>
 					</div>
 				</div>

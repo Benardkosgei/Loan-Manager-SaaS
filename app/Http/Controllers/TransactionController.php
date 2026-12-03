@@ -143,6 +143,24 @@ class TransactionController extends Controller {
         ->eloquent($query)
         ->editColumn('created_at', fn($transaction) => $transaction->created_at->format('Y-m-d H:i:s'))
         ->editColumn('trans_amount', fn($transaction) => number_format($transaction->trans_amount, 2))
+            ->editColumn('processing_status', function ($transaction) {
+                return str_replace('_', ' ', ucfirst($transaction->processing_status));
+            })
+            ->editColumn('processing_error', fn($transaction) => $transaction->processing_error)
+            ->addColumn('action', function ($transaction) {
+                if ($transaction->processing_status !== 'needs_review' || ! $transaction->verified_at) {
+                    return '';
+                }
+
+                return '<form method="post" action="' . route('tenant.mpesa_transactions.reprocess', [
+                    'tenant' => request()->route('tenant'),
+                    'id' => $transaction->id,
+                ]) . '">'
+                    . csrf_field()
+                    . '<button type="submit" class="btn btn-warning btn-xs">' . _lang('Reprocess') . '</button>'
+                    . '</form>';
+            })
+            ->rawColumns(['action'])
         ->with('totals', $totals)
         ->make(true);
 }

@@ -1,5 +1,5 @@
 /* --------------------------------------
- * Microlender by Cladfy - Global and Structural Styles
+ * Microlender by EasyGet - Global and Structural Styles
  * Applied to BOTH Login and Register Blades
  * -------------------------------------- */
 
@@ -299,4 +299,219 @@ html, body {
 .microlender-form-title span {
     color: #497abc; /* Bootstrap blue or your brand color */
     font-weight: 600;
+}
+
+/* EasyGet login and tenant-selection screens */
+.microlender-container.auth-login-page {
+    min-height: 100vh;
+    height: auto;
+    overflow: visible;
+    background: #f4f7fc;
+}
+
+.auth-login-page .microlender-header {
+    height: 76px;
+    padding: 12px clamp(20px, 5vw, 72px);
+    border-bottom-color: #e8edf5;
+    background: #fff;
+}
+
+.auth-login-page .cladfy-logo {
+    max-width: 142px;
+    max-height: 52px;
+}
+
+.auth-login-page .microlender-main-content {
+    min-height: calc(100vh - 76px);
+    height: auto;
+}
+
+.auth-login-page .auth-left {
+    flex: 0 0 46%;
+    min-height: calc(100vh - 76px);
+    padding: clamp(42px, 7vw, 108px);
+    background:
+        radial-gradient(circle at 15% 15%, rgba(116, 168, 244, .24), transparent 34%),
+        linear-gradient(145deg, #102746 0%, #173c70 58%, #2868bd 100%) !important;
+    color: #fff;
+}
+
+.auth-login-page .microlender-left-content {
+    max-width: 510px;
+}
+
+.auth-brand-eyebrow {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #b7d5ff;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+
+.auth-login-page .microlender-title {
+    margin-bottom: 18px;
+    color: #fff;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 750;
+    letter-spacing: -.045em;
+    line-height: 1.12;
+}
+
+.auth-login-page .microlender-subtitle {
+    max-width: 440px;
+    margin-bottom: 30px;
+    color: #d7e5f7;
+    font-size: 1.05rem;
+    line-height: 1.75;
+}
+
+.auth-brand-benefits {
+    display: grid;
+    gap: 14px;
+    color: #edf5ff;
+    font-size: .92rem;
+}
+
+.auth-brand-benefits > div {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.auth-brand-benefits i {
+    color: #8de0c0;
+}
+
+.auth-login-page .auth-right {
+    flex: 1;
+    justify-content: center;
+    padding: 56px clamp(28px, 6vw, 88px);
+    background: #f4f7fc !important;
+}
+
+.auth-login-page .microlender-form-wrapper {
+    max-width: 470px;
+    padding: clamp(28px, 4vw, 46px);
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgba(27, 55, 94, .09);
+}
+
+.auth-login-page .microlender-form-title,
+.auth-login-page .microlender-form-subtitle {
+    color: #1b2b45;
+}
+
+.auth-login-page .microlender-form-title {
+    margin-bottom: 8px;
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+}
+
+.auth-login-page .microlender-form-subtitle {
+    margin-bottom: 10px;
+    font-size: 1.65rem;
+    font-weight: 750;
+    letter-spacing: -.025em;
+    line-height: 1.25;
+}
+
+.auth-login-page .microlender-form-header {
+    margin-bottom: 26px;
+}
+
+.auth-login-page .form-signin label {
+    color: #34445e;
+    font-weight: 600;
+}
+
+.auth-login-page .form-signin .form-control {
+    min-height: 50px;
+    border-color: #d9e1ec !important;
+    border-radius: 9px;
+    background: #fbfcfe;
+}
+
+.auth-login-page .form-signin .form-control:focus {
+    border-color: #3475ce !important;
+    box-shadow: 0 0 0 3px rgba(52, 117, 206, .14) !important;
+}
+
+.auth-login-page .microlender-btn-continue {
+    min-height: 50px;
+    border: 0 !important;
+    border-radius: 9px;
+    background: #2868bd !important;
+    font-weight: 700;
+}
+
+.auth-login-page .microlender-btn-continue:hover,
+.auth-login-page .microlender-btn-continue:focus {
+    background: #1d559f !important;
+}
+
+.auth-login-page .microlender-form-links a,
+.auth-login-page .btn-link {
+    color: #2868bd !important;
+}
+
+.auth-login-page .tenant-link {
+    border: 1px solid #e4eaf3;
+    background: #fbfcfe;
+    color: #263750;
+    text-decoration: none;
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.auth-login-page .tenant-link:hover {
+    transform: translateY(-1px);
+    border-color: #9ebce2;
+    background: #f2f7ff;
+}
+
+.auth-login-page .microlender-right .text-muted {
+    color: #65748b !important;
+}
+
+@media (max-width: 992px) {
+    .auth-login-page .microlender-main-content {
+        flex-direction: column;
+    }
+
+    .auth-login-page .auth-left {
+        display: flex !important;
+        flex: 0 0 auto;
+        min-height: auto;
+        padding: 34px 26px;
+    }
+
+    .auth-login-page .microlender-title {
+        font-size: clamp(2rem, 7vw, 2.8rem);
+    }
+
+    .auth-login-page .microlender-subtitle {
+        margin-bottom: 20px;
+    }
+
+    .auth-login-page .auth-right {
+        flex: 1 0 auto;
+        padding: 30px 20px;
+    }
+}
+
+@media (max-width: 575px) {
+    .auth-login-page .microlender-header {
+        padding: 10px 20px;
+    }
+
+    .auth-login-page .auth-left {
+        padding: 28px 22px;
+    }
+
+    .auth-login-page .microlender-form-wrapper {
+        padding: 26px 22px;
+    }
 }
