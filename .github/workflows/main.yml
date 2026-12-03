@@ -119,9 +119,21 @@ jobs:
           chmod -R ug+rwX bootstrap/cache storage
 
       - name: 📦 Install Composer dependencies
+        env:
+          APP_INSTALLED: 'false'
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
         run: composer install --optimize-autoloader --no-dev --no-interaction --prefer-dist
 
       - name: ✅ Verify Laravel boots
+        env:
+          APP_INSTALLED: 'false'
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
         run: php artisan route:list --except-vendor --no-ansi > /dev/null
 
       - name: 🟢 Setup Node.js
