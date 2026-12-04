@@ -104,7 +104,7 @@ The `main` branch deploys the Laravel application to `/easyget.wuaze.com/htdocs/
 
 The workflow builds the Composer and Vite assets and deploys a production `.env` with `APP_DEBUG=false`. It preserves uploaded media, profiles, and documents on the server. The workflow regenerates `.env` for each deployment, so configure M-PESA values as GitHub Actions secrets if they must persist in the deployed environment. Create the production database and run Laravel migrations from the hosting account after the first deployment; the workflow does not modify database contents.
 
-If the site reports a missing file under `vendor/composer` (for example, `autoload_static.php`), the hosting copy of the Composer dependencies is incomplete. Rerun the deployment workflow to upload the complete generated `vendor` directory; the workflow verifies its staged autoloader before starting the FTP upload.
+If the site reports a missing file under `vendor/composer` (for example, `autoload_static.php`), the hosting copy of the Composer dependencies is incomplete. The FTP deploy action uses a server-side sync-state file and can skip files it believes are unchanged, even if they were later removed from the server. The workflow verifies its staged autoloader, and a new sync-state filename forces a fresh upload when recovering from missing files.
 
 Laravel errors are written to `storage/logs/laravel.log` and mirrored to the hosting PHP error log. Keep `APP_DEBUG=false` in production; inspect either log when diagnosing a server error. Ensure `storage/` and `bootstrap/cache/` are writable by PHP.
 
