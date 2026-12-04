@@ -160,6 +160,12 @@ jobs:
           mkdir -p deploy/htdocs/storage/framework/views deploy/htdocs/storage/framework/cache/data deploy/htdocs/storage/framework/sessions deploy/htdocs/storage/logs
           chmod -R ug+rwX deploy/htdocs/bootstrap/cache deploy/htdocs/storage
 
+      - name: ✅ Verify deployment Composer autoloader
+        run: |
+          test -s deploy/htdocs/vendor/autoload.php
+          test -s deploy/htdocs/vendor/composer/autoload_static.php
+          php -r "require 'deploy/htdocs/vendor/autoload.php';"
+
       - name: 🚀 Deploy htdocs via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
