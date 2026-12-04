@@ -84,6 +84,7 @@ jobs:
               "MPESA_STATUS_RESULT_URL": os.environ.get("MPESA_STATUS_RESULT_URL", ""),
               "MPESA_STATUS_TIMEOUT_URL": os.environ.get("MPESA_STATUS_TIMEOUT_URL", ""),
               "MPESA_STATUS_CALLBACK_TOKEN": os.environ.get("MPESA_STATUS_CALLBACK_TOKEN", ""),
+              "LOG_STACK": "single,errorlog",
               "LOG_LEVEL": "warning",
           }
           optional_keys = (

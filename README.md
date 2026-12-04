@@ -104,6 +104,8 @@ The `main` branch deploys the Laravel application to `/easyget.wuaze.com/htdocs/
 
 The workflow builds the Composer and Vite assets and deploys a production `.env` with `APP_DEBUG=false`. It preserves uploaded media, profiles, and documents on the server. The workflow regenerates `.env` for each deployment, so configure M-PESA values as GitHub Actions secrets if they must persist in the deployed environment. Create the production database and run Laravel migrations from the hosting account after the first deployment; the workflow does not modify database contents.
 
+Laravel errors are written to `storage/logs/laravel.log` and mirrored to the hosting PHP error log. Keep `APP_DEBUG=false` in production; inspect either log when diagnosing a server error. Ensure `storage/` and `bootstrap/cache/` are writable by PHP.
+
 For M-PESA, create a tenant bank account in KES, choose it as the M-PESA clearing account in tenant settings, configure the secrets above, and register the C2B callback from the same settings page. Confirmed receipts are queried through Daraja transaction status before being credited. Receipts with no unique active loan or leftover funds remain in `Needs Review`; administrators can reprocess them after correcting the member/loan or clearing-account setup.
 
 ### Notes
