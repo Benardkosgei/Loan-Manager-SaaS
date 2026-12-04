@@ -6,13 +6,16 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Illuminate\Validation\ValidationException;
 use PragmaRX\Google2FAQRCode\Google2FA as Google2FAQRCode;
 use PragmaRX\Google2FA\Google2FA;
+use Throwable;
 
 class ProfileController extends Controller {
     public function __construct() {
@@ -80,36 +83,62 @@ class ProfileController extends Controller {
             ],
         ]);
 
-        DB::beginTransaction();
+        $stage = 'beginning transaction';
 
-        $profile        = Auth::user();
-        $profile->name  = $request->name;
-        $profile->email = $request->email;
+        try {
+            DB::beginTransaction();
 
-        $profile->country_code = $request->input('country_code');
-        $profile->mobile       = $request->input('mobile');
-        $profile->city         = $request->input('city');
-        $profile->state        = $request->input('state');
-        $profile->zip          = $request->input('zip');
-        $profile->address      = $request->input('address');
+            $profile        = Auth::user();
+            $profile->name  = $request->name;
+            $profile->email = $request->email;
 
-        if ($request->hasFile('profile_picture')) {
-            $image           = $request->file('profile_picture');
-            $profile_picture = "profile_" . time() . '.' . $image->getClientOriginalExtension();
+            $profile->country_code = $request->input('country_code');
+            $profile->mobile       = $request->input('mobile');
+            $profile->city         = $request->input('city');
+            $profile->state        = $request->input('state');
+            $profile->zip          = $request->input('zip');
+            $profile->address      = $request->input('address');
 
-            $manager = new ImageManager(new Driver());
-            $img     = $manager->read($image);
-            $img->cover(300, 300)->save(base_path('public/uploads/profile/') . $profile_picture);
-            $profile->profile_picture = $profile_picture;
+            if ($request->hasFile('profile_picture')) {
+                $stage            = 'processing profile picture';
+                $image            = $request->file('profile_picture');
+                $profile_picture  = "profile_" . time() . '.' . $image->getClientOriginalExtension();
+                $manager          = new ImageManager(new Driver());
+                $img              = $manager->read($image);
+                $profilePictureDirectory = public_path('uploads/profile');
+
+                $stage = 'creating profile picture directory';
+                File::ensureDirectoryExists($profilePictureDirectory);
+
+                $stage = 'saving profile picture';
+                $img->cover(300, 300)->save($profilePictureDirectory . DIRECTORY_SEPARATOR . $profile_picture);
+                $profile->profile_picture = $profile_picture;
+            }
+
+            $stage = 'saving profile';
+            $profile->save();
+
+            $stage = 'committing profile update';
+            DB::commit();
+
+            $isAadminRoute = auth()->user()->user_type == 'superadmin' ? 'admin.' : '';
+
+            return redirect()->route($isAadminRoute . 'profile.index')->with('success', _lang('Updated successfully'));
+        } catch (Throwable $exception) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
+            Log::error('Profile update failed', [
+                'stage' => $stage,
+                'user_id' => Auth::id(),
+                'tenant_id' => $request->user() ? $request->user()->tenant_id : null,
+                'has_profile_picture' => $request->hasFile('profile_picture'),
+                'exception' => $exception,
+            ]);
+
+            throw $exception;
         }
-
-        $profile->save();
-
-        DB::commit();
-
-        $isAadminRoute = auth()->user()->user_type == 'superadmin' ? 'admin.' : '';
-
-        return redirect()->route($isAadminRoute . 'profile.index')->with('success', _lang('Updated successfully'));
     }
 
     /**
